@@ -276,7 +276,16 @@ export function ordersRouter() {
   // POST / -> crear
   router.post('/', async (req, res, next) => {
     try {
-      const values = COLUMNS.map((col) => valueOf(req.body, col))
+      const body = { ...req.body }
+      // Si el casillero ya tiene el envío pagado, la orden nace con envío pagado
+      if (body.locker_id) {
+        const locker = await query(
+          `SELECT shipment FROM locker WHERE id = $1`,
+          [body.locker_id]
+        )
+        if (locker.rows[0]?.shipment === true) body.shipment_pay = true
+      }
+      const values = COLUMNS.map((col) => valueOf(body, col))
       const placeholders = COLUMNS.map((_, i) => `$${i + 1}`).join(', ')
       const result = await query(
         `INSERT INTO orders (${COLUMNS.join(', ')})
