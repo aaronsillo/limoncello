@@ -34,6 +34,9 @@ export const BALANCE_TYPE_INGRESO = 1
 // Estado de CASILLERO "Cerrado" (type = 5)
 export const LOCKER_STATUS_CERRADO = 16
 
+// Estado de CASILLERO "Cancelado" (type = 5)
+export const LOCKER_STATUS_CANCELADO = 21
+
 /**
  * Dado el estado de una orden, devuelve el estado que deben tener sus productos.
  * - Si la orden está Cancelada -> DISPONIBLE (el producto se libera)
