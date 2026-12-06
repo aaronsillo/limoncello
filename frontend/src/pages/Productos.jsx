@@ -38,7 +38,7 @@ const formVacio = {
   brand_id: 3, // Marca por defecto
   color: '',
   type_id: 2, // Tipo por defecto
-  section_ids: [7], // Secciones por defecto
+  section_ids: [5], // Sección por defecto: Casual
   status_id: PRODUCT_STATUS_DISPONIBLE,
   size: '',
   price: '',
