@@ -23,6 +23,7 @@ const claseEstado = (nombre) => {
   const n = (nombre || '').trim().toLowerCase()
   if (n === 'creado') return 'status-badge-yellow'
   if (n === 'cerrado') return 'status-badge-green'
+  if (n === 'cancelado') return 'status-badge-red'
   return ''
 }
 

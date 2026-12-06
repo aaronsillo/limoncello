@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { query, withTransaction } from './db.js'
 import {
   LOCKER_STATUS_CERRADO,
+  LOCKER_STATUS_CANCELADO,
   ORDER_STATUS,
   productStatusForOrder,
 } from './statusConfig.js'
@@ -203,6 +204,7 @@ export function lockersRouter() {
   router.put('/:id', async (req, res, next) => {
     const lockerId = req.params.id
     const cerrando = Number(req.body.id_status) === LOCKER_STATUS_CERRADO
+    const cancelando = Number(req.body.id_status) === LOCKER_STATUS_CANCELADO
     try {
       // Validación: para cerrar el casillero, todas sus órdenes deben estar
       // Entregadas, Enviadas o Pagadas
@@ -263,6 +265,39 @@ export function lockersRouter() {
           )
 
           const estadoProducto = productStatusForOrder(ORDER_STATUS.ENTREGADO)
+          await client.query(
+            `UPDATE products SET status_id = $1
+             WHERE id IN (
+               SELECT od.product_id
+               FROM order_details od
+               JOIN orders o ON o.id = od.order_id
+               WHERE od.active = true
+                 AND o.active = true
+                 AND o.locker_id = $2
+             )`,
+            [estadoProducto, lockerId]
+          )
+
+          await client.query(
+            `UPDATE order_details SET status_id = $1
+             WHERE active = true AND order_id IN (
+               SELECT id FROM orders WHERE active = true AND locker_id = $2
+             )`,
+            [estadoProducto, lockerId]
+          )
+        }
+
+        // Al cancelar el casillero: sus órdenes pasan a Cancelado y sus productos
+        // se liberan (Disponible)
+        if (cancelando) {
+          await client.query(
+            `UPDATE orders SET status_id = $1
+             WHERE active = true AND locker_id = $2
+               AND status_id IS DISTINCT FROM $1`,
+            [ORDER_STATUS.CANCELADO, lockerId]
+          )
+
+          const estadoProducto = productStatusForOrder(ORDER_STATUS.CANCELADO)
           await client.query(
             `UPDATE products SET status_id = $1
              WHERE id IN (
