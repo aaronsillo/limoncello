@@ -5,7 +5,7 @@ import logo from '../assets/images/limon.png'
 const COLOR_MARCA = [170, 59, 255]
 
 // true = el catálogo incluye solo productos Disponibles (estado 9)
-const SOLO_DISPONIBLES = false
+const SOLO_DISPONIBLES = true
 const STATUS_DISPONIBLE = 9
 
 // Las imágenes se reducen a este tamaño máximo (px) para que el PDF no pese de más
@@ -200,7 +200,10 @@ function dibujarTarjeta(doc, x, y, producto, imagen, etiquetaGenero) {
 export async function generarCatalogoPdf(productos, etiquetaGenero) {
   const lista = productos
     .filter(
-      (p) => !SOLO_DISPONIBLES || Number(p.status_id) === STATUS_DISPONIBLE
+      (p) =>
+        (!SOLO_DISPONIBLES || Number(p.status_id) === STATUS_DISPONIBLE) &&
+        p.image_url != null &&
+        p.image_url !== ""
     )
     .sort(
       (a, b) =>
